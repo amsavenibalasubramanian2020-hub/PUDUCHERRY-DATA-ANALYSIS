@@ -1,0 +1,1686 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Crime Analysis Dashboard — Static Report</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #f3f5f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-soft: #64748b;
+      --navy: #0f2942;
+      --navy-2: #1a3f63;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --warning: #d97706;
+      --warning-soft: #fffbeb;
+      --success: #059669;
+      --success-soft: #ecfdf5;
+      --indigo: #4338ca;
+      --indigo-soft: #eef2ff;
+      --pink: #db2777;
+      --teal: #0d9488;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 4px 14px rgba(15, 23, 42, 0.06);
+      --radius: 12px;
+      --radius-sm: 8px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.45;
+    }
+
+    /* Header */
+    .hero {
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-2) 100%);
+      color: #fff;
+      padding: 24px 20px 26px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .hero-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .hero-title-group {
+      min-width: 260px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #bae6fd;
+      background: rgba(255, 255, 255, 0.1);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    .hero h1 {
+      margin: 0;
+      font-size: clamp(22px, 3vw, 29px);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .hero p {
+      margin: 6px 0 0;
+      font-size: 14px;
+      color: #cbd5e1;
+      max-width: 680px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      font-family: inherit;
+    }
+
+    .btn-light {
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      border-color: rgba(255, 255, 255, 0.25);
+    }
+
+    .btn-light:hover { background: rgba(255, 255, 255, 0.22); }
+
+    .btn-primary {
+      background: #3b82f6;
+      color: #fff;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.35);
+    }
+
+    .btn-primary:hover { background: #2563eb; }
+
+    .btn-outline {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
+    .btn-outline:hover { background: var(--surface-alt); }
+
+    /* Main Content */
+    main {
+      padding: 20px 20px 44px;
+    }
+
+    /* Filter Bar */
+    .filter-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 18px;
+    }
+
+    .filter-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .filter-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .filter-status {
+      font-size: 12px;
+      color: var(--text-soft);
+      font-weight: 500;
+    }
+
+    .active-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .pill-clear {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid #bfdbfe;
+      border-radius: 999px;
+      padding: 3px 9px;
+      cursor: pointer;
+    }
+
+    .pill-clear:hover { background: #dbeafe; }
+
+    .filters-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field.search-field {
+      grid-column: span 2;
+    }
+
+    @media (max-width: 680px) {
+      .field.search-field { grid-column: span 1; }
+    }
+
+    .field label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-soft);
+    }
+
+    .field input,
+    .field select {
+      height: 36px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      padding: 0 10px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .field input:focus,
+    .field select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 1200px) {
+      .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 640px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px 16px;
+      box-shadow: var(--shadow-sm);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .kpi-card::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 4px;
+      background: var(--kpi-color, var(--accent));
+    }
+
+    .kpi-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-soft);
+      margin-bottom: 6px;
+    }
+
+    .kpi-value {
+      font-size: clamp(19px, 2vw, 24px);
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .kpi-sub {
+      margin-top: 5px;
+      font-size: 12px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Insights bar */
+    .insights-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .insight-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--teal);
+      border-radius: var(--radius-sm);
+      padding: 11px 14px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .insight-item strong {
+      color: var(--text);
+    }
+
+    /* Charts Grid */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .col-8 { grid-column: span 8; }
+    .col-6 { grid-column: span 6; }
+    .col-4 { grid-column: span 4; }
+    .col-12 { grid-column: span 12; }
+
+    @media (max-width: 1024px) {
+      .col-8, .col-6, .col-4 { grid-column: span 12; }
+    }
+
+    .card-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .card-desc {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--text-soft);
+    }
+
+    .hint-tag {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 3px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .chart-wrap {
+      position: relative;
+      height: 290px;
+      width: 100%;
+    }
+
+    .chart-wrap.tall { height: 320px; }
+    .chart-wrap.short { height: 260px; }
+
+    /* Table */
+    .table-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .table-scroll {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 960px;
+      font-size: 12.8px;
+    }
+
+    thead th {
+      position: sticky;
+      top: 0;
+      background: var(--surface-alt);
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      text-align: left;
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border-strong);
+      cursor: pointer;
+      user-select: none;
+      white-space: nowrap;
+      transition: background 0.12s;
+    }
+
+    thead th:hover { background: #e2e8f0; color: var(--text); }
+
+    thead th .sort-ind {
+      display: inline-block;
+      margin-left: 4px;
+      opacity: 0.4;
+      font-size: 10px;
+    }
+
+    thead th.sorted .sort-ind { opacity: 1; color: var(--accent); }
+
+    tbody tr {
+      border-bottom: 1px solid var(--border);
+      transition: background 0.1s;
+    }
+
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: #f8fafc; }
+
+    tbody td {
+      padding: 9px 12px;
+      color: var(--text);
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+
+    .name-cell { font-weight: 600; color: var(--navy); }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .badge-violent { background: #fee2e2; color: #b91c1c; }
+    .badge-property { background: #fef3c7; color: #b45309; }
+    .badge-other-off { background: #e0e7ff; color: #3730a3; }
+
+    .badge-day { background: #fef3c7; color: #92400e; }
+    .badge-night { background: #e0e7ff; color: #312e81; }
+
+    .badge-male { background: #dbeafe; color: #1d4ed8; }
+    .badge-female { background: #fce7f3; color: #be185d; }
+    .badge-other { background: #ccfbf1; color: #0f766e; }
+
+    .badge-weapon { background: #fee2e2; color: #991b1b; }
+    .badge-nil { background: #f1f5f9; color: #64748b; font-weight: 500; }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 20px;
+      color: var(--text-soft);
+      font-size: 14px;
+    }
+
+    /* Footer */
+    footer {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 0 20px 28px;
+      font-size: 12px;
+      color: var(--text-soft);
+    }
+
+    .hygiene-box {
+      background: var(--surface);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 12px 15px;
+      line-height: 1.55;
+    }
+
+    .hygiene-box strong { color: var(--text); }
+    .hygiene-box code {
+      background: #f1f5f9;
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 11.5px;
+      color: #334155;
+    }
+
+    .cdn-warning {
+      display: none;
+      background: #fff7ed;
+      border: 1px solid #fdba74;
+      color: #9a3412;
+      padding: 12px 16px;
+      border-radius: var(--radius-sm);
+      margin-bottom: 16px;
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="container hero-inner">
+      <div class="hero-title-group">
+        <span class="eyebrow">Static Analytics Dashboard &bull; GitHub Pages Ready</span>
+        <h1>Crime Offence Analysis Dashboard</h1>
+        <p>Interactive exploratory breakdown of 50 recorded incidents across offender profiles, victim demographics, areas, timings, locations, and weapons used.</p>
+      </div>
+      <div class="hero-actions">
+        <button class="btn btn-light" id="resetTopBtn" type="button">Reset Filters</button>
+        <button class="btn btn-primary" id="exportCsvBtn" type="button">Download Filtered CSV</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="cdnWarning" class="cdn-warning">
+      Chart.js could not load (likely offline). KPI cards, insights, filters, table, and CSV export still work normally. Connect to the internet to render charts.
+    </div>
+
+    <!-- Filters -->
+    <section class="filter-card" aria-label="Dashboard Filters">
+      <div class="filter-header">
+        <div class="filter-title">
+          <span>Filters</span>
+          <span class="filter-status" id="filterStatus">Showing all 50 records</span>
+        </div>
+        <div class="active-pills" id="activePills"></div>
+      </div>
+
+      <div class="filters-grid">
+        <div class="field search-field">
+          <label for="searchInput">Search</label>
+          <input type="text" id="searchInput" placeholder="Name, area, offence, location, weapon..." />
+        </div>
+        <div class="field">
+          <label for="offenceFilter">Offence</label>
+          <select id="offenceFilter"><option value="">All Offences</option></select>
+        </div>
+        <div class="field">
+          <label for="areaFilter">Area</label>
+          <select id="areaFilter"><option value="">All Areas</option></select>
+        </div>
+        <div class="field">
+          <label for="timeFilter">Time</label>
+          <select id="timeFilter">
+            <option value="">All Times</option>
+            <option value="DAY">DAY</option>
+            <option value="NIGHT">NIGHT</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="dayFilter">Day of Week</label>
+          <select id="dayFilter"><option value="">All Days</option></select>
+        </div>
+        <div class="field">
+          <label for="genderFilter">Offender Gender</label>
+          <select id="genderFilter"><option value="">All Genders</option></select>
+        </div>
+        <div class="field">
+          <label for="victimGenderFilter">Victim Gender</label>
+          <select id="victimGenderFilter"><option value="">All Victim Genders</option></select>
+        </div>
+        <div class="field">
+          <label for="weaponFilter">Weapon Used</label>
+          <select id="weaponFilter">
+            <option value="">All Weapons</option>
+            <option value="__ARMED__">Any Weapon (excl. NIL)</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <!-- KPI Cards -->
+    <section class="kpi-grid" aria-label="Key Metrics">
+      <div class="kpi-card" style="--kpi-color: #2563eb;">
+        <div class="kpi-label">Total Incidents</div>
+        <div class="kpi-value" id="kpiTotal">50</div>
+        <div class="kpi-sub" id="kpiTotalSub">100% of dataset</div>
+      </div>
+      <div class="kpi-card" style="--kpi-color: #dc2626;">
+        <div class="kpi-label">Top Offence</div>
+        <div class="kpi-value" id="kpiTopOffence">-</div>
+        <div class="kpi-sub" id="kpiTopOffenceSub">-</div>
+      </div>
+      <div class="kpi-card" style="--kpi-color: #4338ca;">
+        <div class="kpi-label">Day / Night Split</div>
+        <div class="kpi-value" id="kpiTimeSplit">-</div>
+        <div class="kpi-sub" id="kpiTimeSplitSub">-</div>
+      </div>
+      <div class="kpi-card" style="--kpi-color: #d97706;">
+        <div class="kpi-label">Top Hotspot Area</div>
+        <div class="kpi-value" id="kpiTopArea">-</div>
+        <div class="kpi-sub" id="kpiTopAreaSub">-</div>
+      </div>
+      <div class="kpi-card" style="--kpi-color: #0d9488;">
+        <div class="kpi-label">Avg Age (Off. / Vic.)</div>
+        <div class="kpi-value" id="kpiAvgAge">-</div>
+        <div class="kpi-sub" id="kpiAvgAgeSub">-</div>
+      </div>
+      <div class="kpi-card" style="--kpi-color: #e11d48;">
+        <div class="kpi-label">Weapon Involved</div>
+        <div class="kpi-value" id="kpiWeapon">-</div>
+        <div class="kpi-sub" id="kpiWeaponSub">-</div>
+      </div>
+    </section>
+
+    <!-- Dynamic Insights -->
+    <section class="insights-bar" id="insightsBar" aria-label="Automated Insights"></section>
+
+    <!-- Charts -->
+    <section class="charts-grid" aria-label="Visualizations">
+      <div class="card col-8">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Incidents by Offence Type</h2>
+            <p class="card-desc">Color-coded by category: red (violent), amber (property), indigo (other)</p>
+          </div>
+          <span class="hint-tag">Click bar to filter</span>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="offenceChart"></canvas>
+        </div>
+      </div>
+
+      <div class="card col-4">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Time of Offence</h2>
+            <p class="card-desc">Daytime vs nighttime incident distribution</p>
+          </div>
+          <span class="hint-tag">Click slice to filter</span>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="timeChart"></canvas>
+        </div>
+      </div>
+
+      <div class="card col-8">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Incidents by Area</h2>
+            <p class="card-desc">Geographic hotspot frequency across recorded localities</p>
+          </div>
+          <span class="hint-tag">Click bar to filter</span>
+        </div>
+        <div class="chart-wrap tall">
+          <canvas id="areaChart"></canvas>
+        </div>
+      </div>
+
+      <div class="card col-4">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Day of Week Pattern</h2>
+            <p class="card-desc">Incident counts from Monday through Sunday</p>
+          </div>
+          <span class="hint-tag">Click bar to filter</span>
+        </div>
+        <div class="chart-wrap tall">
+          <canvas id="dayChart"></canvas>
+        </div>
+      </div>
+
+      <div class="card col-6">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Location Type Breakdown</h2>
+            <p class="card-desc">Where offences most frequently occurred</p>
+          </div>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="locationChart"></canvas>
+        </div>
+      </div>
+
+      <div class="card col-6">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Weapons Used</h2>
+            <p class="card-desc">Incidents involving weapons vs unarmed (NIL)</p>
+          </div>
+          <span class="hint-tag">Click bar to filter</span>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="weaponChart"></canvas>
+        </div>
+      </div>
+
+      <div class="card col-6">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Offender vs Victim Gender</h2>
+            <p class="card-desc">Side-by-side demographic comparison</p>
+          </div>
+        </div>
+        <div class="chart-wrap short">
+          <canvas id="genderChart"></canvas>
+        </div>
+      </div>
+
+      <div class="card col-6">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Age Distribution: Offenders vs Victims</h2>
+            <p class="card-desc">Grouped by age bracket to highlight vulnerability patterns</p>
+          </div>
+        </div>
+        <div class="chart-wrap short">
+          <canvas id="ageBucketChart"></canvas>
+        </div>
+      </div>
+
+      <div class="card col-12">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Offender Age vs Victim Age</h2>
+            <p class="card-desc">Each point represents one incident, colored by Time of Offence (hover for full case details)</p>
+          </div>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="scatterChart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- Data Table -->
+    <section class="card" aria-label="Incident Records Table">
+      <div class="table-meta">
+        <div>
+          <h2 class="card-title">Incident Records</h2>
+          <p class="card-desc" id="tableSubtitle">Click any column header to sort records.</p>
+        </div>
+        <button class="btn btn-outline" id="resetBottomBtn" type="button">Clear All Filters</button>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th data-col="id">#<span class="sort-ind">▲▼</span></th>
+              <th data-col="name">Name<span class="sort-ind">▲▼</span></th>
+              <th data-col="gender">Gender<span class="sort-ind">▲▼</span></th>
+              <th data-col="offence">Offence<span class="sort-ind">▲▼</span></th>
+              <th data-col="age">Age<span class="sort-ind">▲▼</span></th>
+              <th data-col="time">Time<span class="sort-ind">▲▼</span></th>
+              <th data-col="area">Area<span class="sort-ind">▲▼</span></th>
+              <th data-col="day">Day<span class="sort-ind">▲▼</span></th>
+              <th data-col="location">Location<span class="sort-ind">▲▼</span></th>
+              <th data-col="weapon">Weapon Used<span class="sort-ind">▲▼</span></th>
+              <th data-col="victimAge">Victim Age<span class="sort-ind">▲▼</span></th>
+              <th data-col="victimGender">Victim Gender<span class="sort-ind">▲▼</span></th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+      <div id="emptyState" class="empty-state" style="display:none;">
+        No records match your current filters. Try clearing one or more filters.
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="hygiene-box">
+      <strong>Data Normalization Note:</strong> Trailing/extra spaces were trimmed across all 50 records, and clear spelling variants from the source CSV were standardized for accurate chart aggregation:
+      <code>SNACTCHING</code> &rarr; <code>SNATCHING</code>,
+      <code>THRUSDAY</code> &rarr; <code>THURSDAY</code>,
+      <code>MAEKET</code> &rarr; <code>MARKET</code>,
+      <code>POISONS</code> &rarr; <code>POISON</code>,
+      <code>OTHERS</code> &rarr; <code>OTHER</code>.
+      The single entry with location <code>PUBLIC</code> (record #22, Ibrahim) is kept as recorded.
+    </div>
+  </footer>
+
+  <script>
+    // Embedded CSV dataset (exact 50 records from source, normalized for accurate aggregation)
+    const RAW_CSV = `NAME,GENDER,OFFENCE,AGE,TIME OF OFFENCE,AREA,DAY,LOCATION ,WEAPON USED ,VICTIM AGE ,VICTIM GENDER
+SURESH,MALE,THEFT,32,DAY ,MURUNGAPAKKAM,SATURDAY ,PUBLIC TRANSPORT,NIL,20,FEMALE
+PRAKASH ,MALE,MURDER,22,DAY ,THAVALAKUPPAM,SUNDAY,PARK,STONE,25,MALE
+MUKESH ,MALE ,MURDER,25,NIGHT ,VILLIANUR,TUESDAY ,HOUSE ,KNIFE,32,MALE
+HANNAH,FEMALE,THEFT ,31,DAY ,KALAPET,FRIDAY,PARK,NIL,18,FEMALE
+PRABHA ,MALE ,VANDALISM,30,NIGHT ,REDDIARPALAYAM,THRUSDAY ,HOUSE,NIL,40,MALE
+GEETHA,FEMALE ,THEFT,22,NIGHT ,LAWSPET,MONDAY ,ROAD,NIL,36,FEMALE 
+RICHARD,MALE ,ARSON,38,NIGHT ,SULTHANPET,SATURDAY ,HOUSE,KEROSENE,56,MALE
+SHANKAR,MALE ,THEFT,38,DAY ,LAWSPET,WEDNESDAY,ROAD,NIL,26,FEMALE
+MANASA,FEMALE,MURDER,25,DAY ,MUTHIALPET,SUNDAY,HOUSE,KNIFE,27,MALE
+NISHANTH ,MALE,SNACTCHING ,34,NIGHT ,GORIMEDU,SUNDAY,BEACH,NIL,60,FEMALE
+SHARANYA,FEMALE ,THEFT,26,DAY ,MUTHIALPET,MONDAY ,BEACH,NIL,37,FEMALE
+MADHU,MALE ,DOWRY DEATH,33,NIGHT ,ODIANSALAI,SATURDAY ,BUS STAND ,NIL,30,FEMALE
+PUGALH ,MALE ,THEFT,18,DAY ,ARIYANKUPPAM,SUNDAY,MARKET,NIL,55,FEMALE
+SHRIYA,FEMALE ,MURDER,37,NIGHT ,ODIANSALAI,TUESDAY ,HOUSE,NIL,40,MALE
+PRASANTH,MALE ,SNACTCHING ,30,NIGHT ,ARIYANKUPPAM,FRIDAY,PARK,NIL,25,MALE 
+KRISHNAN,MALE  ,SNATCHING,21,NIGHT ,ODIANSALAI,SATURDAY ,MARKET,NIL,70,MALE
+BLESSY,FEMALE ,THEFT,36,DAY ,ARIYANKUPPAM ,SUNDAY,BEACH,KNIFE ,30,FEMALE
+ARUN,MALE ,DOWRY DEATH,25,DAY ,GRAND BAZAR ,TUESDAY ,HOUSE,NIL,34,MALE
+VARUN,MALE ,DOWRY DEATH,28,DAY ,ORLEANPET ,FRIDAY,HOUSE,NIL,28,FEMALE
+PUNITHA,FEMALE ,THEFT,20,DAY ,D'NAGAR,THRUSDAY ,MARKET ,NIL,58,MALE
+SHURUTHI,FEMALE ,THEFT,20,NIGHT ,BAHOUR,MONDAY ,MAEKET,NIL,72,FEMALE
+IBRAHIM,MALE ,SNACTCHING ,42,DAY ,MURUNGAPAKKAM,SATURDAY ,PUBLIC ,NIL,26,FEMALE
+BOB,MALE ,VANDALISM,33,DAY ,MURUNGAPAKKAM,WEDNESDAY,HOUSE,NIL,55,MALE 
+AGUSTIN ,MALE ,MURDER,36,NIGHT ,MUTHIALPET,SUNDAY,ROAD,ROD,23,MALE
+JOHNSON,MALE,DOWRY DEATH,35,DAY ,MURUNGAPAKKAM,SUNDAY,HOUSE,POISON ,31,FEMALE 
+ZARA,OTHER ,THEFT,43,DAY ,THAVALAKUPPAM,MONDAY ,BUS STAND ,NIL,36,MALE
+MARTIN,MALE ,SNACTCHING ,26,DAY ,VILLIANUR,SATURDAY ,BUS STAND ,NIL,38,FEMALE
+BASHA,MALE,THEFT,38,NIGHT ,KALAPET,SUNDAY,PUBLIC TRANSPORT,NIL,50,MALE
+TEENA,FEMALE,MURDER,25,DAY ,REDDIARPALAYAM,TUESDAY ,PUBLIC TRANSPORT,KNIFE,34,MALE
+SURESH,MALE ,DOWRY DEATH,34,NIGHT ,LAWSPET,FRIDAY,HOUSE,POISON ,30,FEMALE
+SAJEER ,MALE ,RAPE,26,NIGHT ,SULTHANPET,MONDAY ,PARK,NIL,15,FEMALE
+HABIBA,FEMALE ,THEFT ,32,DAY ,LAWSPET,WEDNESDAY,BEACH,NIL,40,FEMALE
+SHAMEEM ,MALE ,RAPE,25,NIGHT ,MUTHIALPET,SATURDAY ,PARK,NIL,16,FEMALE
+SALMAN ,MALE ,MURDER,50,DAY ,GORIMEDU,FRIDAY,ROAD,KNIFE,31,MALE
+PREETHI,FEMALE ,CHEATING,40,DAY ,MUTHIALPET,TUESDAY ,HOUSE,NIL,50,FEMALE 
+PRATHIKSHA,FEMALE ,CHEATING ,26,NIGHT ,ODIANSALAI,SUNDAY,RESTAURANT ,NIL,45,FEMALE
+KUMAR,MALE ,THEFT,28,DAY ,ARIYANKUPPAM,SUNDAY,PUBLIC TRANSPORT,NIL,44,MALE
+SARAN,MALE ,EVE TEASING,30,DAY ,KANIKOVIL,WEDNESDAY,PARK,NIL,19,FEMALE 
+VIGNESH,MALE ,RAPE,35,NIGHT ,ARIYANKUPPAM,MONDAY ,BEACH,NIL,27,FEMALE
+KEERTHI,MALE,MURDER,20,NIGHT ,ODIANSALAI,THRUSDAY ,PARK,POISONS,18,FEMALE
+VAISHNA,FEMALE ,THEFT ,45,DAY ,ARIYANKUPPAM ,FRIDAY,RESTAURANT ,NIL,30,MALE
+ESWAR,MALE ,SNATCHING,23,DAY ,GRAND BAZAR ,SUNDAY,ROAD,NIL,60,FEMALE
+ROHIT,MALE ,EVE TEASING,28,DAY ,ORLEANPET ,SATURDAY ,BEACH,NIL,18,FEMALE
+JULIE,OTHERS ,CHEATING ,36,DAY ,D'NAGAR,SUNDAY,BUS STAND ,NIL,29,MALE
+RAJAN,MALE ,THEFT,37,DAY ,BAHOUR,THRUSDAY ,PUBLIC TRANSPORT,NIL,36,MALE
+AMANEESHA,FEMALE ,MURDER,31,NIGHT ,MURUNGAPAKKAM,MONDAY ,PARK,POISON ,38,MALE
+PRASSANA,MALE ,SNATCHING,40,DAY ,MURUNGAPAKKAM,TUESDAY ,ROAD,NIL,21,FEMALE
+ROHIT,MALE ,MURDER,30,NIGHT ,MUTHIALPET,WEDNESDAY,PARK ,POISON ,26,FEMALE
+ANURAG,MALE ,MURDER,34,DAY ,ODIANSALAI,SUNDAY,BEACH ,FIREARM,22,MALE
+KISHORE,MALE ,CHEATING ,27,NIGHT ,ODIANSALAI ,SATURDAY ,PARK ,KNIFE,31,MALE`;
+
+    const NORMALIZE_MAP = {
+      SNACTCHING: 'SNATCHING',
+      THRUSDAY: 'THURSDAY',
+      MAEKET: 'MARKET',
+      POISONS: 'POISON',
+      OTHERS: 'OTHER'
+    };
+
+    const DAY_ORDER = ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY', 'SUNDAY'];
+    const VIOLENT_OFFENCES = new Set(['MURDER', 'RAPE', 'DOWRY DEATH', 'ARSON']);
+    const PROPERTY_OFFENCES = new Set(['THEFT', 'SNATCHING', 'VANDALISM', 'CHEATING']);
+
+    function clean(val) {
+      const trimmed = (val || '').trim().replace(/\s+/g, ' ').toUpperCase();
+      return NORMALIZE_MAP[trimmed] || trimmed;
+    }
+
+    function parseDataset(csvText) {
+      const lines = csvText.trim().split(/\r?\n/);
+      return lines.slice(1).map((line, index) => {
+        const cols = line.split(',');
+        return {
+          id: index + 1,
+          name: (cols[0] || '').trim().replace(/\s+/g, ' '),
+          gender: clean(cols[1]),
+          offence: clean(cols[2]),
+          age: Number((cols[3] || '').trim()),
+          time: clean(cols[4]),
+          area: clean(cols[5]),
+          day: clean(cols[6]),
+          location: clean(cols[7]),
+          weapon: clean(cols[8]),
+          victimAge: Number((cols[9] || '').trim()),
+          victimGender: clean(cols[10])
+        };
+      });
+    }
+
+    const DATA = parseDataset(RAW_CSV);
+
+    const state = {
+      search: '',
+      offence: '',
+      area: '',
+      time: '',
+      day: '',
+      gender: '',
+      victimGender: '',
+      weapon: '',
+      sortCol: 'id',
+      sortDir: 'asc'
+    };
+
+    const charts = {};
+    const chartJsAvailable = typeof Chart !== 'undefined';
+
+    if (!chartJsAvailable) {
+      document.getElementById('cdnWarning').style.display = 'block';
+    } else {
+      Chart.defaults.font.family = "'Inter', system-ui, -apple-system, sans-serif";
+      Chart.defaults.color = '#475569';
+    }
+
+    function countBy(arr, keyFn) {
+      const map = new Map();
+      arr.forEach(item => {
+        const k = keyFn(item);
+        map.set(k, (map.get(k) || 0) + 1);
+      });
+      return map;
+    }
+
+    function sortedEntries(map, dir = 'desc') {
+      return Array.from(map.entries()).sort((a, b) =>
+        dir === 'desc' ? b[1] - a[1] || a[0].localeCompare(b[0]) : a[1] - b[1] || a[0].localeCompare(b[0])
+      );
+    }
+
+    function offenceColor(offence) {
+      if (VIOLENT_OFFENCES.has(offence)) return '#dc2626';
+      if (PROPERTY_OFFENCES.has(offence)) return '#d97706';
+      return '#4f46e5';
+    }
+
+    function offenceBadgeClass(offence) {
+      if (VIOLENT_OFFENCES.has(offence)) return 'badge-violent';
+      if (PROPERTY_OFFENCES.has(offence)) return 'badge-property';
+      return 'badge-other-off';
+    }
+
+    function genderBadgeClass(gender) {
+      if (gender === 'MALE') return 'badge-male';
+      if (gender === 'FEMALE') return 'badge-female';
+      return 'badge-other';
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, ch => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[ch]));
+    }
+
+    function toTitle(str) {
+      return str.toLowerCase().replace(/(^|[\s'/-])\w/g, m => m.toUpperCase());
+    }
+
+    // Populate filter dropdowns
+    function initFilters() {
+      const fillSelect = (id, values, formatter = v => v) => {
+        const el = document.getElementById(id);
+        values.forEach(v => {
+          const opt = document.createElement('option');
+          opt.value = v;
+          opt.textContent = formatter(v);
+          el.appendChild(opt);
+        });
+      };
+
+      const uniqueSorted = key => Array.from(new Set(DATA.map(d => d[key]))).sort();
+
+      fillSelect('offenceFilter', uniqueSorted('offence'));
+      fillSelect('areaFilter', uniqueSorted('area'));
+      fillSelect('dayFilter', DAY_ORDER);
+      fillSelect('genderFilter', uniqueSorted('gender'));
+      fillSelect('victimGenderFilter', uniqueSorted('victimGender'));
+      fillSelect('weaponFilter', uniqueSorted('weapon'));
+
+      const bindings = [
+        ['searchInput', 'search', 'input'],
+        ['offenceFilter', 'offence', 'change'],
+        ['areaFilter', 'area', 'change'],
+        ['timeFilter', 'time', 'change'],
+        ['dayFilter', 'day', 'change'],
+        ['genderFilter', 'gender', 'change'],
+        ['victimGenderFilter', 'victimGender', 'change'],
+        ['weaponFilter', 'weapon', 'change']
+      ];
+
+      bindings.forEach(([id, key, evt]) => {
+        document.getElementById(id).addEventListener(evt, e => {
+          state[key] = e.target.value;
+          updateDashboard();
+        });
+      });
+
+      document.getElementById('resetTopBtn').addEventListener('click', resetFilters);
+      document.getElementById('resetBottomBtn').addEventListener('click', resetFilters);
+      document.getElementById('exportCsvBtn').addEventListener('click', exportFilteredCsv);
+
+      document.querySelectorAll('thead th[data-col]').forEach(th => {
+        th.addEventListener('click', () => {
+          const col = th.dataset.col;
+          if (state.sortCol === col) {
+            state.sortDir = state.sortDir === 'asc' ? 'desc' : 'asc';
+          } else {
+            state.sortCol = col;
+            state.sortDir = (col === 'age' || col === 'victimAge') ? 'desc' : 'asc';
+          }
+          updateTable(getFilteredData());
+        });
+      });
+    }
+
+    function syncFilterControls() {
+      document.getElementById('searchInput').value = state.search;
+      document.getElementById('offenceFilter').value = state.offence;
+      document.getElementById('areaFilter').value = state.area;
+      document.getElementById('timeFilter').value = state.time;
+      document.getElementById('dayFilter').value = state.day;
+      document.getElementById('genderFilter').value = state.gender;
+      document.getElementById('victimGenderFilter').value = state.victimGender;
+      document.getElementById('weaponFilter').value = state.weapon;
+    }
+
+    function toggleFilter(key, value) {
+      state[key] = state[key] === value ? '' : value;
+      syncFilterControls();
+      updateDashboard();
+    }
+
+    function resetFilters() {
+      state.search = '';
+      state.offence = '';
+      state.area = '';
+      state.time = '';
+      state.day = '';
+      state.gender = '';
+      state.victimGender = '';
+      state.weapon = '';
+      syncFilterControls();
+      updateDashboard();
+    }
+
+    function getFilteredData() {
+      const q = state.search.trim().toLowerCase();
+      return DATA.filter(r => {
+        if (state.offence && r.offence !== state.offence) return false;
+        if (state.area && r.area !== state.area) return false;
+        if (state.time && r.time !== state.time) return false;
+        if (state.day && r.day !== state.day) return false;
+        if (state.gender && r.gender !== state.gender) return false;
+        if (state.victimGender && r.victimGender !== state.victimGender) return false;
+        if (state.weapon === '__ARMED__' && r.weapon === 'NIL') return false;
+        if (state.weapon && state.weapon !== '__ARMED__' && r.weapon !== state.weapon) return false;
+        if (q) {
+          const hay = `${r.name} ${r.gender} ${r.offence} ${r.area} ${r.day} ${r.location} ${r.weapon} ${r.victimGender} ${r.time}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderActivePills(count) {
+      const status = document.getElementById('filterStatus');
+      status.textContent = count === DATA.length
+        ? `Showing all ${DATA.length} records`
+        : `Showing ${count} of ${DATA.length} records`;
+
+      const pillsEl = document.getElementById('activePills');
+      pillsEl.innerHTML = '';
+
+      const labels = {
+        search: 'Search',
+        offence: 'Offence',
+        area: 'Area',
+        time: 'Time',
+        day: 'Day',
+        gender: 'Gender',
+        victimGender: 'Victim',
+        weapon: 'Weapon'
+      };
+
+      Object.keys(labels).forEach(key => {
+        if (!state[key]) return;
+        const val = state[key] === '__ARMED__' ? 'Armed Only' : state[key];
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'pill-clear';
+        btn.innerHTML = `${labels[key]}: ${escapeHtml(val)} &times;`;
+        btn.addEventListener('click', () => {
+          state[key] = '';
+          syncFilterControls();
+          updateDashboard();
+        });
+        pillsEl.appendChild(btn);
+      });
+    }
+
+    function updateKPIs(rows) {
+      const total = rows.length;
+      document.getElementById('kpiTotal').textContent = total;
+      document.getElementById('kpiTotalSub').textContent =
+        `${((total / DATA.length) * 100).toFixed(0)}% of ${DATA.length} records`;
+
+      if (!total) {
+        ['kpiTopOffence', 'kpiTimeSplit', 'kpiTopArea', 'kpiAvgAge', 'kpiWeapon'].forEach(id => {
+          document.getElementById(id).textContent = '—';
+        });
+        ['kpiTopOffenceSub', 'kpiTimeSplitSub', 'kpiTopAreaSub', 'kpiAvgAgeSub', 'kpiWeaponSub'].forEach(id => {
+          document.getElementById(id).textContent = 'No matching records';
+        });
+        return;
+      }
+
+      const offEntries = sortedEntries(countBy(rows, r => r.offence));
+      document.getElementById('kpiTopOffence').textContent = toTitle(offEntries[0][0]);
+      document.getElementById('kpiTopOffence').title = offEntries[0][0];
+      document.getElementById('kpiTopOffenceSub').textContent =
+        `${offEntries[0][1]} cases (${((offEntries[0][1] / total) * 100).toFixed(0)}%)`;
+
+      const dayCount = rows.filter(r => r.time === 'DAY').length;
+      const nightCount = rows.filter(r => r.time === 'NIGHT').length;
+      document.getElementById('kpiTimeSplit').textContent = `${dayCount}D / ${nightCount}N`;
+      document.getElementById('kpiTimeSplitSub').textContent =
+        `${((dayCount / total) * 100).toFixed(0)}% Day • ${((nightCount / total) * 100).toFixed(0)}% Night`;
+
+      const areaEntries = sortedEntries(countBy(rows, r => r.area));
+      document.getElementById('kpiTopArea').textContent = toTitle(areaEntries[0][0]);
+      document.getElementById('kpiTopArea').title = areaEntries[0][0];
+      const topAreaTies = areaEntries.filter(e => e[1] === areaEntries[0][1]).length;
+      document.getElementById('kpiTopAreaSub').textContent =
+        topAreaTies > 1
+          ? `${areaEntries[0][1]} cases each (${topAreaTies}-way tie)`
+          : `${areaEntries[0][1]} cases (${((areaEntries[0][1] / total) * 100).toFixed(0)}%)`;
+
+      const avgOff = rows.reduce((s, r) => s + r.age, 0) / total;
+      const avgVic = rows.reduce((s, r) => s + r.victimAge, 0) / total;
+      document.getElementById('kpiAvgAge').textContent = `${avgOff.toFixed(1)} / ${avgVic.toFixed(1)}`;
+      document.getElementById('kpiAvgAgeSub').textContent = `Offender range ${Math.min(...rows.map(r => r.age))}–${Math.max(...rows.map(r => r.age))}`;
+
+      const armed = rows.filter(r => r.weapon !== 'NIL').length;
+      document.getElementById('kpiWeapon').textContent = `${armed} (${((armed / total) * 100).toFixed(0)}%)`;
+      document.getElementById('kpiWeaponSub').textContent = `${total - armed} unarmed (NIL)`;
+    }
+
+    function updateInsights(rows) {
+      const container = document.getElementById('insightsBar');
+      if (!rows.length) {
+        container.innerHTML = '';
+        return;
+      }
+
+      const dayCounts = DAY_ORDER.map(d => [d, rows.filter(r => r.day === d).length])
+        .sort((a, b) => b[1] - a[1]);
+      const peakDay = dayCounts[0];
+
+      const violent = rows.filter(r => VIOLENT_OFFENCES.has(r.offence));
+      const violentArmed = violent.filter(r => r.weapon !== 'NIL').length;
+
+      const femaleVictims = rows.filter(r => r.victimGender === 'FEMALE').length;
+      const seniorVictims = rows.filter(r => r.victimAge >= 55).length;
+
+      const murders = rows.filter(r => r.offence === 'MURDER');
+      const murderArmed = murders.filter(r => r.weapon !== 'NIL').length;
+
+      const items = [
+        `<strong>Peak Day:</strong> ${toTitle(peakDay[0])} accounts for <strong>${peakDay[1]}</strong> incident${peakDay[1] === 1 ? '' : 's'} (${((peakDay[1] / rows.length) * 100).toFixed(0)}% of selection).`,
+        `<strong>Victim Profile:</strong> <strong>${femaleVictims}</strong> female victim${femaleVictims === 1 ? '' : 's'} (${((femaleVictims / rows.length) * 100).toFixed(0)}%), and <strong>${seniorVictims}</strong> victim${seniorVictims === 1 ? '' : 's'} aged 55+.`,
+        violent.length
+          ? `<strong>Violent Offences:</strong> <strong>${violent.length}</strong> case${violent.length === 1 ? '' : 's'} (Murder, Rape, Dowry Death, Arson); <strong>${violentArmed}</strong> involved a recorded weapon.`
+          : `<strong>Violent Offences:</strong> No violent offence categories in the current filtered view.`,
+        murders.length
+          ? `<strong>Murder Weapons:</strong> <strong>${murderArmed} of ${murders.length}</strong> murder cases involved a weapon (e.g., Knife, Poison, Rod, Stone, Firearm).`
+          : `<strong>Eldest / Youngest Victim:</strong> Ages span <strong>${Math.min(...rows.map(r => r.victimAge))}</strong> to <strong>${Math.max(...rows.map(r => r.victimAge))}</strong> years.`
+      ];
+
+      container.innerHTML = items.map(html => `<div class="insight-item">${html}</div>`).join('');
+    }
+
+    function destroyChart(name) {
+      if (charts[name]) {
+        charts[name].destroy();
+        delete charts[name];
+      }
+    }
+
+    const centerTextPlugin = {
+      id: 'centerText',
+      afterDraw(chart, args, opts) {
+        if (!opts || !opts.text) return;
+        const { ctx, chartArea } = chart;
+        if (!chartArea) return;
+        const x = (chartArea.left + chartArea.right) / 2;
+        const y = (chartArea.top + chartArea.bottom) / 2;
+        ctx.save();
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.font = '800 24px Inter, system-ui, sans-serif';
+        ctx.fillStyle = '#0f172a';
+        ctx.fillText(opts.text, x, y - 8);
+        ctx.font = '600 11px Inter, system-ui, sans-serif';
+        ctx.fillStyle = '#64748b';
+        ctx.fillText(opts.sub || '', x, y + 14);
+        ctx.restore();
+      }
+    };
+
+    function updateCharts(rows) {
+      if (!chartJsAvailable) return;
+
+      // 1. Offence Bar (Horizontal)
+      destroyChart('offence');
+      const offEntries = sortedEntries(countBy(rows, r => r.offence));
+      charts.offence = new Chart(document.getElementById('offenceChart'), {
+        type: 'bar',
+        data: {
+          labels: offEntries.map(e => toTitle(e[0])),
+          datasets: [{
+            label: 'Cases',
+            data: offEntries.map(e => e[1]),
+            backgroundColor: offEntries.map(e => offenceColor(e[0])),
+            borderRadius: 6,
+            maxBarThickness: 28
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          onClick: (_, elements) => {
+            if (!elements.length) return;
+            toggleFilter('offence', offEntries[elements[0].index][0]);
+          },
+          onHover: (e, els) => { e.native.target.style.cursor = els.length ? 'pointer' : 'default'; },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: ctx => ` ${ctx.raw} case${ctx.raw === 1 ? '' : 's'} (${rows.length ? ((ctx.raw / rows.length) * 100).toFixed(1) : 0}%)`
+              }
+            }
+          },
+          scales: {
+            x: { beginAtZero: true, ticks: { stepSize: 1, precision: 0 }, grid: { color: '#f1f5f9' } },
+            y: { grid: { display: false }, ticks: { font: { weight: 600, size: 11.5 } } }
+          }
+        }
+      });
+
+      // 2. Time Doughnut
+      destroyChart('time');
+      const dayTotal = rows.filter(r => r.time === 'DAY').length;
+      const nightTotal = rows.filter(r => r.time === 'NIGHT').length;
+      const timeKeys = ['DAY', 'NIGHT'];
+      charts.time = new Chart(document.getElementById('timeChart'), {
+        type: 'doughnut',
+        data: {
+          labels: ['Day', 'Night'],
+          datasets: [{
+            data: [dayTotal, nightTotal],
+            backgroundColor: ['#f59e0b', '#312e81'],
+            borderWidth: 3,
+            borderColor: '#ffffff',
+            hoverOffset: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '64%',
+          onClick: (_, elements) => {
+            if (!elements.length) return;
+            toggleFilter('time', timeKeys[elements[0].index]);
+          },
+          onHover: (e, els) => { e.native.target.style.cursor = els.length ? 'pointer' : 'default'; },
+          plugins: {
+            legend: { position: 'bottom', labels: { padding: 14, usePointStyle: true, font: { weight: 600 } } },
+            centerText: { text: String(rows.length), sub: rows.length === 1 ? 'INCIDENT' : 'INCIDENTS' },
+            tooltip: {
+              callbacks: {
+                label: ctx => ` ${ctx.label}: ${ctx.raw} (${rows.length ? ((ctx.raw / rows.length) * 100).toFixed(1) : 0}%)`
+              }
+            }
+          }
+        },
+        plugins: [centerTextPlugin]
+      });
+
+      // 3. Area Bar
+      destroyChart('area');
+      const areaEntries = sortedEntries(countBy(rows, r => r.area));
+      charts.area = new Chart(document.getElementById('areaChart'), {
+        type: 'bar',
+        data: {
+          labels: areaEntries.map(e => toTitle(e[0])),
+          datasets: [{
+            label: 'Incidents',
+            data: areaEntries.map(e => e[1]),
+            backgroundColor: areaEntries.map((_, i) => i < 3 ? '#1d4ed8' : '#60a5fa'),
+            borderRadius: 5,
+            maxBarThickness: 28
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          onClick: (_, elements) => {
+            if (!elements.length) return;
+            toggleFilter('area', areaEntries[elements[0].index][0]);
+          },
+          onHover: (e, els) => { e.native.target.style.cursor = els.length ? 'pointer' : 'default'; },
+          plugins: {
+            legend: { display: false }
+          },
+          scales: {
+            x: {
+              grid: { display: false },
+              ticks: { maxRotation: 42, minRotation: 30, font: { size: 11, weight: 500 } }
+            },
+            y: { beginAtZero: true, ticks: { stepSize: 1, precision: 0 }, grid: { color: '#f1f5f9' } }
+          }
+        }
+      });
+
+      // 4. Day of Week Bar
+      destroyChart('day');
+      const dayCounts = DAY_ORDER.map(d => rows.filter(r => r.day === d).length);
+      const maxDay = Math.max(...dayCounts, 0);
+      charts.day = new Chart(document.getElementById('dayChart'), {
+        type: 'bar',
+        data: {
+          labels: DAY_ORDER.map(d => d.slice(0, 3)),
+          datasets: [{
+            label: 'Incidents',
+            data: dayCounts,
+            backgroundColor: dayCounts.map(c => c === maxDay && c > 0 ? '#0d9488' : '#5eead4'),
+            borderRadius: 6,
+            maxBarThickness: 38
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          onClick: (_, elements) => {
+            if (!elements.length) return;
+            toggleFilter('day', DAY_ORDER[elements[0].index]);
+          },
+          onHover: (e, els) => { e.native.target.style.cursor = els.length ? 'pointer' : 'default'; },
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { grid: { display: false }, ticks: { font: { weight: 600 } } },
+            y: { beginAtZero: true, ticks: { stepSize: 1, precision: 0 }, grid: { color: '#f1f5f9' } }
+          }
+        }
+      });
+
+      // 5. Location Breakdown
+      destroyChart('location');
+      const locEntries = sortedEntries(countBy(rows, r => r.location));
+      charts.location = new Chart(document.getElementById('locationChart'), {
+        type: 'bar',
+        data: {
+          labels: locEntries.map(e => toTitle(e[0])),
+          datasets: [{
+            label: 'Cases',
+            data: locEntries.map(e => e[1]),
+            backgroundColor: '#6366f1',
+            borderRadius: 5,
+            maxBarThickness: 26
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { beginAtZero: true, ticks: { stepSize: 1, precision: 0 }, grid: { color: '#f1f5f9' } },
+            y: { grid: { display: false }, ticks: { font: { size: 11.5, weight: 500 } } }
+          }
+        }
+      });
+
+      // 6. Weapon Breakdown
+      destroyChart('weapon');
+      const wepEntries = sortedEntries(countBy(rows, r => r.weapon));
+      charts.weapon = new Chart(document.getElementById('weaponChart'), {
+        type: 'bar',
+        data: {
+          labels: wepEntries.map(e => e[0] === 'NIL' ? 'None (NIL)' : toTitle(e[0])),
+          datasets: [{
+            label: 'Cases',
+            data: wepEntries.map(e => e[1]),
+            backgroundColor: wepEntries.map(e => e[0] === 'NIL' ? '#94a3b8' : '#e11d48'),
+            borderRadius: 5,
+            maxBarThickness: 28
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          onClick: (_, elements) => {
+            if (!elements.length) return;
+            toggleFilter('weapon', wepEntries[elements[0].index][0]);
+          },
+          onHover: (e, els) => { e.native.target.style.cursor = els.length ? 'pointer' : 'default'; },
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { beginAtZero: true, ticks: { stepSize: 1, precision: 0 }, grid: { color: '#f1f5f9' } },
+            y: { grid: { display: false }, ticks: { font: { size: 11.5, weight: 500 } } }
+          }
+        }
+      });
+
+      // 7. Gender Comparison
+      destroyChart('gender');
+      const genderCats = ['MALE', 'FEMALE', 'OTHER'];
+      charts.gender = new Chart(document.getElementById('genderChart'), {
+        type: 'bar',
+        data: {
+          labels: ['Male', 'Female', 'Other'],
+          datasets: [
+            {
+              label: 'Offender',
+              data: genderCats.map(g => rows.filter(r => r.gender === g).length),
+              backgroundColor: '#1e3a5f',
+              borderRadius: 6,
+              maxBarThickness: 38
+            },
+            {
+              label: 'Victim',
+              data: genderCats.map(g => rows.filter(r => r.victimGender === g).length),
+              backgroundColor: '#ec4899',
+              borderRadius: 6,
+              maxBarThickness: 38
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'top', labels: { usePointStyle: true, font: { weight: 600 } } }
+          },
+          scales: {
+            x: { grid: { display: false }, ticks: { font: { weight: 600 } } },
+            y: { beginAtZero: true, ticks: { stepSize: 2, precision: 0 }, grid: { color: '#f1f5f9' } }
+          }
+        }
+      });
+
+      // 8. Age Buckets
+      destroyChart('ageBucket');
+      const buckets = [
+        { label: '<20', min: 0, max: 19 },
+        { label: '20–29', min: 20, max: 29 },
+        { label: '30–39', min: 30, max: 39 },
+        { label: '40–49', min: 40, max: 49 },
+        { label: '50–59', min: 50, max: 59 },
+        { label: '60+', min: 60, max: 200 }
+      ];
+      charts.ageBucket = new Chart(document.getElementById('ageBucketChart'), {
+        type: 'bar',
+        data: {
+          labels: buckets.map(b => b.label),
+          datasets: [
+            {
+              label: 'Offender Age',
+              data: buckets.map(b => rows.filter(r => r.age >= b.min && r.age <= b.max).length),
+              backgroundColor: '#2563eb',
+              borderRadius: 5
+            },
+            {
+              label: 'Victim Age',
+              data: buckets.map(b => rows.filter(r => r.victimAge >= b.min && r.victimAge <= b.max).length),
+              backgroundColor: '#f97316',
+              borderRadius: 5
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'top', labels: { usePointStyle: true, font: { weight: 600 } } }
+          },
+          scales: {
+            x: { grid: { display: false }, ticks: { font: { weight: 600 } } },
+            y: { beginAtZero: true, ticks: { stepSize: 2, precision: 0 }, grid: { color: '#f1f5f9' } }
+          }
+        }
+      });
+
+      // 9. Offender Age vs Victim Age Scatter
+      destroyChart('scatter');
+      const dayPts = rows.filter(r => r.time === 'DAY').map(r => ({ x: r.age, y: r.victimAge, rec: r }));
+      const nightPts = rows.filter(r => r.time === 'NIGHT').map(r => ({ x: r.age, y: r.victimAge, rec: r }));
+      charts.scatter = new Chart(document.getElementById('scatterChart'), {
+        type: 'scatter',
+        data: {
+          datasets: [
+            {
+              label: 'Day Offence',
+              data: dayPts,
+              backgroundColor: 'rgba(245, 158, 11, 0.85)',
+              borderColor: '#b45309',
+              borderWidth: 1.2,
+              pointRadius: 6,
+              pointHoverRadius: 8
+            },
+            {
+              label: 'Night Offence',
+              data: nightPts,
+              backgroundColor: 'rgba(49, 46, 129, 0.85)',
+              borderColor: '#1e1b4b',
+              borderWidth: 1.2,
+              pointRadius: 6,
+              pointHoverRadius: 8
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'top', labels: { usePointStyle: true, font: { weight: 600 } } },
+            tooltip: {
+              callbacks: {
+                title: items => {
+                  const r = items[0].raw.rec;
+                  return `#${r.id} ${r.name} — ${r.offence}`;
+                },
+                label: item => {
+                  const r = item.raw.rec;
+                  return [
+                    `Offender: ${r.age} yrs (${r.gender})`,
+                    `Victim: ${r.victimAge} yrs (${r.victimGender})`,
+                    `Area: ${toTitle(r.area)} • ${toTitle(r.location)}`,
+                    `Time: ${toTitle(r.day)}, ${r.time} • Weapon: ${r.weapon}`
+                  ];
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              title: { display: true, text: 'Offender Age (years)', font: { weight: 600 } },
+              min: 14,
+              max: 55,
+              grid: { color: '#f1f5f9' }
+            },
+            y: {
+              title: { display: true, text: 'Victim Age (years)', font: { weight: 600 } },
+              min: 10,
+              max: 78,
+              grid: { color: '#f1f5f9' }
+            }
+          }
+        }
+      });
+    }
+
+    function updateTable(rows) {
+      const col = state.sortCol;
+      const mult = state.sortDir === 'asc' ? 1 : -1;
+
+      const sorted = [...rows].sort((a, b) => {
+        if (col === 'id' || col === 'age' || col === 'victimAge') {
+          return (a[col] - b[col]) * mult;
+        }
+        if (col === 'day') {
+          return (DAY_ORDER.indexOf(a.day) - DAY_ORDER.indexOf(b.day)) * mult;
+        }
+        return a[col].localeCompare(b[col]) * mult;
+      });
+
+      document.querySelectorAll('thead th[data-col]').forEach(th => {
+        const ind = th.querySelector('.sort-ind');
+        if (th.dataset.col === col) {
+          th.classList.add('sorted');
+          ind.textContent = state.sortDir === 'asc' ? '▲' : '▼';
+        } else {
+          th.classList.remove('sorted');
+          ind.textContent = '▲▼';
+        }
+      });
+
+      const tbody = document.getElementById('tableBody');
+      const empty = document.getElementById('emptyState');
+
+      if (!sorted.length) {
+        tbody.innerHTML = '';
+        empty.style.display = 'block';
+        document.getElementById('tableSubtitle').textContent = '0 matching records.';
+        return;
+      }
+
+      empty.style.display = 'none';
+      document.getElementById('tableSubtitle').textContent =
+        `Showing ${sorted.length} record${sorted.length === 1 ? '' : 's'} sorted by ${col} (${state.sortDir}). Click column headers to re-sort.`;
+
+      tbody.innerHTML = sorted.map(r => `
+        <tr>
+          <td>${r.id}</td>
+          <td class="name-cell">${escapeHtml(toTitle(r.name))}</td>
+          <td><span class="badge ${genderBadgeClass(r.gender)}">${escapeHtml(r.gender)}</span></td>
+          <td><span class="badge ${offenceBadgeClass(r.offence)}">${escapeHtml(r.offence)}</span></td>
+          <td>${r.age}</td>
+          <td><span class="badge ${r.time === 'DAY' ? 'badge-day' : 'badge-night'}">${escapeHtml(r.time)}</span></td>
+          <td>${escapeHtml(toTitle(r.area))}</td>
+          <td>${escapeHtml(toTitle(r.day))}</td>
+          <td>${escapeHtml(toTitle(r.location))}</td>
+          <td><span class="badge ${r.weapon === 'NIL' ? 'badge-nil' : 'badge-weapon'}">${escapeHtml(r.weapon)}</span></td>
+          <td>${r.victimAge}</td>
+          <td><span class="badge ${genderBadgeClass(r.victimGender)}">${escapeHtml(r.victimGender)}</span></td>
+        </tr>
+      `).join('');
+    }
+
+    function exportFilteredCsv() {
+      const rows = getFilteredData();
+      const headers = ['ID', 'NAME', 'GENDER', 'OFFENCE', 'AGE', 'TIME OF OFFENCE', 'AREA', 'DAY', 'LOCATION', 'WEAPON USED', 'VICTIM AGE', 'VICTIM GENDER'];
+      const csvEscape = v => `"${String(v).replace(/"/g, '""')}"`;
+      const lines = [
+        headers.join(','),
+        ...rows.map(r => [
+          r.id, r.name, r.gender, r.offence, r.age, r.time, r.area, r.day, r.location, r.weapon, r.victimAge, r.victimGender
+        ].map(csvEscape).join(','))
+      ];
+      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `crime-analysis-filtered-${rows.length}-records.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function updateDashboard() {
+      const rows = getFilteredData();
+      renderActivePills(rows.length);
+      updateKPIs(rows);
+      updateInsights(rows);
+      updateCharts(rows);
+      updateTable(rows);
+    }
+
+    initFilters();
+    updateDashboard();
+  </script>
+</body>
+</html>
